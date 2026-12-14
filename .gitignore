@@ -1,0 +1,11 @@
+output/
+buffer/
+__pycache__/
+*.egg-info/
+.venv/
+.venv/
+tools/
+cache/
+secrets/
+logs/
+*.log

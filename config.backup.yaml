@@ -1,0 +1,60 @@
+# AutoClipper config. Copy to config.yaml and edit.
+
+# ---- The device switch -----------------------------------------------------
+# auto : GPU if it works, otherwise CPU (recommended)
+# gpu  : GPU + CPU. Whisper captions on CUDA + NVENC encoding; recording,
+#        chat and audio analysis stay on the CPU. Errors if the GPU isn't ready.
+# cpu  : CPU only. libx264 + Whisper int8 (smaller model). Works on any PC.
+# Override per run:  autoclipper live --device cpu
+device: auto
+gpu_whisper_model: large-v3-turbo   # ~3 GB VRAM in float16, fits an 8 GB RTX 5050 easily
+cpu_whisper_model: small            # use "base" on a slow CPU, "medium" on a fast one
+quality: 21                         # lower = better quality, bigger files (18-24 is sensible)
+
+# ---- Channels to watch -----------------------------------------------------
+# Only clip streamers who allow it (clipping program, permission, or your own stream).
+channels:
+  - name: some_twitch_streamer      # the twitch.tv/<name> login
+    platform: twitch
+    layout: facecam                 # facecam | blur | crop | auto
+    # Webcam position as fractions of the frame: [x, y, width, height].
+    # Example: a cam in the bottom-left corner taking 25% width / 30% height:
+    facecam: [0.0, 0.70, 0.25, 0.30]
+    language: en                    # whisper hint: en, hi, ... (omit to auto-detect)
+
+  # - name: another_streamer
+  #   platform: twitch
+  #   layout: blur                  # no facecam: game in the middle, blurred background
+
+   - name: nick
+    platform: youtube
+    url: https://www.youtube.com/@NICKMERCS  # needs: pip install chat-downloader
+
+# ---- Recording ---------------------------------------------------------------
+output_dir: output        # clips land in output/pending, approved ones move to output/approved
+buffer_dir: buffer        # rolling recording (deleted as it ages out)
+buffer_seconds: 180       # how much of each stream is kept on disk
+segment_seconds: 4
+stream_quality: 1080p60   # falls back to best if missing; 720p60 saves disk/CPU
+
+# ---- Highlight detection ---------------------------------------------------
+detection:
+  threshold: 3.0          # lower = more clips (and more junk); raise if you get too many
+  chat_weight: 1.0
+  audio_weight: 0.7
+  cooldown_seconds: 45    # min gap between clips from one channel
+  pre_roll: 25            # seconds kept BEFORE the chat/audio peak (the crash itself)
+  post_roll: 7            # seconds kept after it (the reaction)
+
+# ---- Output ----------------------------------------------------------------
+render:
+  captions: true
+  caption_words: 3
+  font: Arial Black
+  font_size: 86
+  handle: ""              # e.g. "@gta6fails" - small text on every clip
+  renderer: local         # local | openshorts (send each clip to OpenShorts for hooks/reframing)
+
+# ---- OpenShorts (for `autoclipper vod` and renderer: openshorts) --------------
+openshorts_url: http://localhost:8000
+# openshorts_key: osk_...  # only for the hosted API

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "liveclipper"
+version = "0.1.0"
+description = "Live stream highlight clipper: Twitch/YouTube -> 9:16 captioned shorts"
+requires-python = ">=3.10"
+dependencies = ["streamlink>=6.7", "numpy", "pyyaml", "requests", "faster-whisper>=1.1", "yt-dlp>=2026.10"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+liveclipper = "liveclipper.cli:main"
+
+[tool.setuptools]
+packages = ["liveclipper"]
+
