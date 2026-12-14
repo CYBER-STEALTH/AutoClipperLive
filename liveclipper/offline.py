@@ -44,9 +44,13 @@ def chat_replay(url: str, hype_words) -> List[tuple]:
 
 
 def run_file(cfg: Config, path: Path, channel: Channel, renderer: RenderWorker,
-             chat_url: Optional[str] = None, max_clips: int = 20) -> List[Highlight]:
+             chat_url: Optional[str] = None, max_clips: int = 20, chat: Optional[List[tuple]] = None,
+             time_offset: float = 0.0, label_prefix: str = "", source_url: Optional[str] = None) -> List[Highlight]:
+    """chat: preloaded [(second, weight)] (past streams); time_offset: where `path` starts inside the
+    original stream, so folder names and source links show the real stream time."""
     duration = probe_duration(path)
-    chat = chat_replay(chat_url, cfg.detection.hype_words) if chat_url else []
+    if chat is None:
+        chat = chat_replay(chat_url, cfg.detection.hype_words) if chat_url else []
     found: List[Highlight] = []
     det = SpikeDetector(channel.name, cfg.detection, found.append, has_chat=bool(chat))
     for t, w in chat:
@@ -68,6 +72,12 @@ def run_file(cfg: Config, path: Path, channel: Channel, renderer: RenderWorker,
     for h in sorted(found, key=lambda h: h.peak_time):
         start = max(0.0, h.peak_time - d.pre_roll)
         end = min(duration, h.peak_time + d.post_roll)
-        label = f"{int(start) // 3600}h{int(start) % 3600 // 60:02d}m{int(start) % 60:02d}s"
-        renderer.submit(ClipJob(channel, h, path, start, end - start, start, cleanup=False, label=label))
+        t = int(start + time_offset)
+        label = f"{label_prefix}{t // 3600}h{t % 3600 // 60:02d}m{t % 60:02d}s"
+        src = None
+        if source_url:
+            from .past import at_time
+            src = at_time(source_url, start + time_offset)
+        renderer.submit(ClipJob(channel, h, path, start, end - start, start, cleanup=False, label=label,
+                                source_url=src))
     return found

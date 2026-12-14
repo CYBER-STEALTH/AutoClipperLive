@@ -33,6 +33,7 @@ class ClipJob:
     started_wall: float   # wall-clock time of the clip's first frame
     cleanup: bool = True  # delete `source` after rendering (False for user files)
     label: Optional[str] = None  # folder name override (offline mode)
+    source_url: Optional[str] = None  # past streams: link to the moment in the original stream
 
 
 def _slug(s: str) -> str:
@@ -110,6 +111,8 @@ class RenderWorker:
             "render_seconds": round(time.time() - t0, 1),
             "suggested_title": suggest_title(job.channel.name, words, job.channel.game),
         }
+        if job.source_url:
+            meta["source_url"] = job.source_url
         (folder / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         self.done += 1
         log.info("[%s] clip ready -> %s (%.1fs render)", job.channel.name, folder, meta["render_seconds"])

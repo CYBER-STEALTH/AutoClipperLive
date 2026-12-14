@@ -9,3 +9,4 @@ cache/
 secrets/
 logs/
 *.log
+downloads/

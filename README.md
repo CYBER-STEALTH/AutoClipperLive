@@ -26,6 +26,29 @@ Edit **`config.yaml`** → `channels:`. Each channel has a name, platform, layou
 `script: hinglish` for Hindi streamers. Set `upload: false` for any streamer who hasn't
 cleared you to repost their clips.
 
+## 2b. Find a streamer's facecam box
+
+The `facecam`, `facecam_bottom` and `pip` layouts need to know where the webcam sits.
+Double-click **`facecam-finder.bat`** and type a channel name (or paste a stream link or
+video file), or run:
+
+```
+run.bat facecam carryminati                     # config channel: live now, else its last stream
+run.bat facecam https://www.youtube.com/watch?v=XXXX --name soulaman
+run.bat facecam recording.mp4 --name uzugamer
+```
+
+It grabs 6 frames and opens http://localhost:8766:
+1. Click a frame where the webcam is clearly visible.
+2. Drag a box over the webcam: drag inside it to move, drag a yellow corner to resize, or type the numbers.
+3. **Preview layouts** shows how `facecam`, `facecam_bottom` and `pip` clips will look with that box.
+4. **Save to config.yaml** writes `facecam: [x, y, w, h]` (and the layout, if you pick one) into
+   that channel's entry. Every other line is kept, and the old file is saved as `config.yaml.bak`.
+   Or click **Copy** and paste the line in yourself.
+
+Restart `start-live.bat` afterwards so it picks up the new box. Options: `--frames 10`, `--lan`
+(use it from your phone), `--port`.
+
 ## 3. Clip a live stream
 
 | Want to… | Run |
@@ -38,6 +61,37 @@ cleared you to repost their clips.
 
 Clips appear in `output\pending\<clip>\` — `clip.mp4` (with subtitles), `thumb.jpg`,
 `captions.ass`, `meta.json` (score, why it triggered, transcript, title idea).
+
+## 3b. Clip a stream that already ended
+
+Uses yt-dlp to download a finished stream (Twitch VOD or YouTube past live), pulls its chat
+replay, and clips it exactly like a live stream: same highlight detection, layouts and subtitles.
+Clips go to `output\pending` and show up in `review.bat` like the live ones.
+
+| Want to… | Run |
+|---|---|
+| Easiest: paste a link or type a channel name | double-click **`clip-past.bat`** |
+| One past stream by link | `run.bat past https://www.youtube.com/watch?v=XXXX` |
+| See a channel's recent past streams | `run.bat past -c soulaman --list --last 5` |
+| Clip a channel's newest past stream | `run.bat past -c soulaman` |
+| Clip its 3 newest | `run.bat past -c soulaman --last 3` (streams already clipped are skipped) |
+| Only part of a long stream | `run.bat past <link> --from 1:20:00 --to 2:00:00` (downloads just that part) |
+| Fewer / more clips per stream | `--max-clips 10` (best moments first; default 20) |
+| Smaller download | `--quality 720` |
+| Keep the downloaded video | `--keep` (otherwise it's deleted once the clips are rendered) |
+| Clip a stream again | `--redo` |
+| A link from a channel not in config.yaml | works (layout auto); add `--name soulaman` to borrow a config channel's layout/facecam/language |
+
+Notes:
+* `-c` uses the channel's `url` in config.yaml (`@handle/live` → its `/streams` tab). A name
+  that isn't in config.yaml is treated as a Twitch login: `run.bat past -c xqc`.
+* Clip folders are named `<channel>_<stream date>_<time in stream>`, and `meta.json` has a
+  `source_url` that opens the original stream at that moment, handy for crediting.
+* Downloads go to `downloads\` (a 4-hour 1080p stream is several GB, so use `--from/--to` or
+  `--quality 720` on long ones). Finished streams are remembered in `output\past_done.json`.
+* No chat replay (chat off / members-only)? It still clips on loudness and GTA death screens.
+* If YouTube or Twitch changes something and downloads break, update yt-dlp:
+  `.venv\Scripts\python -m pip install -U yt-dlp` (or `..\.venv\...` before setup.bat).
 
 ## 4. Review and upload
 
@@ -65,9 +119,10 @@ More detail on layouts, facecam boxes, tuning and uploading: **README-details.md
 
 ```
 LiveClipper\
-  liveclipper\     the code (recorder, chat, signals, screen, render, captions, hinglish, review, youtube)
+  liveclipper\     the code (recorder, chat, signals, screen, render, captions, hinglish, past, facecam, review, youtube)
   config.yaml      channels + settings
-  output\          pending / approved clips
+  output\          pending / approved clips (+ past_done.json)
+  downloads\       past streams being clipped (deleted after)
   buffer\          rolling 3-minute stream recording (auto-cleaned)
   secrets\         YouTube OAuth client + token
   logs\  cache\    logs, temp files (and models/pip cache after setup.bat)

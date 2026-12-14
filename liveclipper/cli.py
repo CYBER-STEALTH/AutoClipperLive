@@ -3,9 +3,14 @@
   liveclipper doctor                      check ffmpeg / streamlink / GPU, show the device profile
   liveclipper selftest                    download the Whisper model + render a test clip
   liveclipper layouts video.mp4 --at 60   preview every layout on one frame
+  liveclipper facecam soulaman            find a channel's webcam box in the browser (or give a link / video file)
   liveclipper live                        watch every channel in config.yaml, clip highlights live
   liveclipper live -c xqc --device cpu    one channel, force CPU only
   liveclipper file stream.mp4 [--chat-url URL]   clip a saved recording (fast, offline)
+  liveclipper past URL                    clip a finished stream (Twitch VOD / YouTube past live) via yt-dlp
+  liveclipper past -c soulaman --last 3   clip a config channel's 3 newest past streams (skips ones already done)
+  liveclipper past -c soulaman --list     just list its past streams
+  liveclipper past URL --from 1:20:00 --to 2:00:00   only part of a long stream
   liveclipper vod URL                     send a whole VOD to OpenShorts
   liveclipper review                      approve / reject clips in the browser
 """
@@ -243,6 +248,51 @@ def cmd_file(args):
     return 0
 
 
+def cmd_facecam(args):
+    from .facecam import serve
+    cfg = _load(args)
+    serve(cfg, Path(args.config), args.source, args.name, frames=args.frames, port=args.port,
+          host="0.0.0.0" if args.lan else "127.0.0.1", open_browser=not args.no_browser)
+    return 0
+
+
+def cmd_past(args):
+    from .past import finish, hms, list_past, parse_time, run_past
+    from .pipeline import RenderWorker
+    cfg = _load(args)
+    known = {c.name.lower(): c for c in cfg.channels}
+    jobs = [(u, args.name) for u in args.urls]
+    for name in args.channel or []:
+        ch = known.get(name.lower()) or Channel(name=name)  # not in config: treat as a Twitch login
+        vids = list_past(ch, args.last)
+        print(f"{ch.display_name or ch.name}: {len(vids)} past stream(s)")
+        for v in vids:
+            print(f"  {hms(v['duration']):>8}  {v['title'][:70]}\n            {v['url']}")
+        jobs += [(v["url"], ch.name) for v in vids]
+    if args.list:
+        return 0
+    if not jobs:
+        print("Give a past stream URL, or -c <channel> (see run.bat past --help)"); return 1
+    start, end = parse_time(args.start), parse_time(args.end)
+    renderer = RenderWorker(cfg, _profile(cfg))
+    renderer.start()
+    results = []
+    for url, name in jobs:
+        try:
+            results.append(run_past(cfg, url, renderer, name=name, start=start, end=end,
+                                    max_clips=args.max_clips, quality=args.quality,
+                                    layout=args.layout, redo=args.redo))
+        except Exception as e:
+            logging.exception("past stream %s failed: %s", url, e)
+    logging.info("waiting for the last clips to render...")
+    renderer.close()
+    finish(cfg, results, keep=args.keep)
+    done = [r for r in results if r]
+    print(f"{sum(r['clips'] for r in done)} clips from {len(done)} past stream(s) -> "
+          f"{Path(cfg.output_dir) / 'pending'}  (review: review.bat)")
+    return 0
+
+
 def cmd_vod(args):
     from .openshorts_client import OpenShorts
     cfg = _load(args)
@@ -314,10 +364,29 @@ def main(argv=None):
     p.add_argument("video"); p.add_argument("--at", type=float, default=30.0, help="second to grab")
     p.add_argument("--facecam", help="x,y,w,h fractions, e.g. 0,0.7,0.25,0.3")
     p.add_argument("--name", help="use the facecam box of this channel from config.yaml")
+    p = sub.add_parser("facecam", parents=[common], help="find the webcam box: drag it in the browser, save to config.yaml")
+    p.add_argument("source", nargs="?", help="config channel name, stream / VOD link, or video file")
+    p.add_argument("--name", help="config channel to save the box to (when source is a link or file)")
+    p.add_argument("--frames", type=int, default=6, help="frames to grab (default 6)")
+    p.add_argument("--port", type=int, default=8766); p.add_argument("--lan", action="store_true")
+    p.add_argument("--no-browser", action="store_true")
     p = sub.add_parser("live", parents=[common]); p.add_argument("-c", "--channel", action="append")
     p = sub.add_parser("file", parents=[common]); p.add_argument("path"); p.add_argument("--chat-url")
     p.add_argument("--name"); p.add_argument("--layout", choices=["auto", "facecam", "facecam_bottom", "pip", "blur", "focus", "cinematic", "crop"])
     p.add_argument("--max-clips", type=int, default=20)
+    p = sub.add_parser("past", parents=[common], help="clip finished streams (Twitch VODs / YouTube past lives)")
+    p.add_argument("urls", nargs="*", help="past stream / VOD link(s)")
+    p.add_argument("-c", "--channel", action="append", help="channel from config.yaml (or a Twitch login): its newest past streams")
+    p.add_argument("--last", type=int, default=1, help="with -c: how many of the newest past streams (default 1)")
+    p.add_argument("--list", action="store_true", help="with -c: only list the past streams")
+    p.add_argument("--from", dest="start", help="start time, e.g. 1:20:00 or 80m")
+    p.add_argument("--to", dest="end", help="end time, e.g. 2:00:00")
+    p.add_argument("--name", help="use this config.yaml channel's settings for the URL(s)")
+    p.add_argument("--layout", choices=["auto", "facecam", "facecam_bottom", "pip", "blur", "focus", "cinematic", "crop"])
+    p.add_argument("--max-clips", type=int, default=20, help="best N moments per stream (default 20)")
+    p.add_argument("--quality", type=int, default=1080, help="max download height (default 1080)")
+    p.add_argument("--keep", action="store_true", help="keep the downloaded video (deleted by default)")
+    p.add_argument("--redo", action="store_true", help="clip again even if this stream was done before")
     p = sub.add_parser("vod", parents=[common]); p.add_argument("url"); p.add_argument("--clips", type=int, default=10)
     sub.add_parser("youtube-login", parents=[common], help="sign in to the YouTube channel to upload to")
     p = sub.add_parser("upload", parents=[common], help="upload one clip folder to YouTube")
@@ -344,7 +413,7 @@ def main(argv=None):
         for noisy in ("httpx", "httpcore", "huggingface_hub", "urllib3", "faster_whisper"):
             logging.getLogger(noisy).setLevel(logging.WARNING)
     return {"doctor": cmd_doctor, "selftest": cmd_selftest, "screenscan": cmd_screenscan, "chatcheck": cmd_chatcheck, "layouts": cmd_layouts, "live": cmd_live, "file": cmd_file,
-            "vod": cmd_vod, "review": cmd_review,
+            "past": cmd_past, "facecam": cmd_facecam, "vod": cmd_vod, "review": cmd_review,
             "youtube-login": cmd_youtube_login, "upload": cmd_upload}[args.cmd](args)
 
 
