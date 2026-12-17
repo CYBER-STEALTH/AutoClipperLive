@@ -129,3 +129,5 @@ LiveClipper\
   tests\           .venv\Scripts\python -m pytest tests  (after setup.bat + pip install pytest)
   *.bat            launchers
 ```
+
+# AutoClipperLive
