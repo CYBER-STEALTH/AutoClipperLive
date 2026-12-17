@@ -14,10 +14,10 @@ quality: 21                         # lower = better quality, bigger files (18-2
 # ---- Channels to watch -----------------------------------------------------
 # Only clip streamers who allow it (clipping program, permission, or your own stream).
 channels:
-  - name: nick
-    display_name: NICKMERCS
+  - name: techno_gamerz
+    display_name: Techno Gamerz
     platform: youtube
-    url: https://www.youtube.com/@NICKMERCS/live # this stream; for every future stream use https://www.youtube.com/@NICKMERCS/live
+    url: https://www.youtube.com/@TechnoGamerzOfficial/live # this stream; for every future stream use https://www.youtube.com/@NICKMERCS/live
     layout: blur                    # switch to facecam once we know where his webcam sits
     language: en
 
@@ -30,14 +30,104 @@ channels:
     script: hinglish                # captions in Hinglish (Hindi in English letters)
     game: GTA 6
 
-  - name: uzugamer
-    display_name: UzuGamer
+  - name: soulregaltos
+    display_name: SOUL RegalTos
     platform: youtube
-    url: https://www.youtube.com/@UzuGamer/live
+    url: https://www.youtube.com/@soulregaltos9810/live
     layout: pip
     language: hi                    # Hindi stream
     script: hinglish                # captions in Hinglish (Hindi in English letters)
     game: BGMI                      # used in clip titles
+
+  - name: soul zeref
+    display_name: Soul Zeref
+    platform: youtube
+    url: https://www.youtube.com/@SouLZeref/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: snaxgaming
+    display_name: Snax Gaming
+    platform: youtube
+    url: https://www.youtube.com/@SnaxGaming/live
+    layout: pip 
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: 8bitmamba
+    display_name: 8bit Mamba
+    platform: youtube
+    url: https://www.youtube.com/@8bitMAMBA/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: 8bitmafia
+    display_name: 8bit Mafia
+    platform: youtube
+    url: https://www.youtube.com/@8bitMafia/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: 8bitHeadFlicker
+    display_name: 8bit HeadFlicker
+    platform: youtube
+    url: https://www.youtube.com/@8bitHeadFlickerr/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: 8bitrebel
+    display_name: 8bit_rebel
+    platform: youtube
+    url: https://www.youtube.com/@8bitrebel/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: ankitac
+    display_name: Ankkita C
+    platform: youtube
+    url: https://www.youtube.com/@AnkkitaC/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: JokerKiHaveli
+    display_name: JokerKiHaveli
+    platform: youtube
+    url: https://www.youtube.com/@Jokerkihavelii/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+    
+  - name: payalgaming
+    display_name: Payal Gaming
+    platform: youtube
+    url: https://www.youtube.com/@PAYALGAMING/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles
+
+  - name: sid
+    display_name: SID
+    platform: youtube
+    url: https://www.youtube.com/@S8ULSID/live
+    layout: pip
+    language: hi                    # Hindi stream
+    script: hinglish                # captions in Hinglish (Hindi in English letters)
+    game: BGMI                      # used in clip titles  
 
   - name: carryminati
     display_name: CarryMinati
@@ -50,11 +140,12 @@ channels:
     script: hinglish                # captions in Hinglish (Hindi in English letters)
     game: GTA 6
 
-  - name: impact
-    display_name: Impact
+  - name: LiveInsaan
+    display_name: Live Insaan
     platform: youtube
-    url: https://www.youtube.com/@Impactislive4/live
-    layout: crop                    # vertical Shorts live stream: already 9:16, just fill the screen
+    url: https://www.youtube.com/@liveinsaan/live
+    facecam: [0.868, 0.181, 0.132, 0.207]
+    layout: pip                    # vertical Shorts live stream: already 9:16, just fill the screen
     language: hi                    # Hindi stream
     script: hinglish                # captions in Hinglish (Hindi in English letters)
     game: BGMI
